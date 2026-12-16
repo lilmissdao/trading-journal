@@ -130,7 +130,7 @@ tr.gsub td{background:var(--card);font-weight:600;font-style:normal!important}
 <script>
 {
 const D=JSON.parse(document.getElementById('data').textContent),DAYS=Object.keys(D).sort();
-const TRIG='trig_01XVEmkg5kwifW66d5R7peAy';const VIEWONLY=true;
+const TRIG='trig_01XVEmkg5kwifW66d5R7peAy';const HOSTED=true,VIEWONLY=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const t12=t=>{let[h,m]=t.split(':').map(Number);return(h%12||12)+':'+String(m).padStart(2,'0')+(h<12?' AM':' PM')};
 const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
@@ -159,7 +159,7 @@ const allDays=()=>[...new Set([...DAYS,...LIVE.map(x=>x.day),TODAY])].sort();
 let gridMood='';let cur=TODAY,only=matchMedia('(max-width:600px)').matches;
 try{const s=localStorage.getItem('jday');if(s&&/^\d{4}-\d\d-\d\d$/.test(s))cur=s}catch(e){}
 const flash=m=>{const sv=document.getElementById('sv');sv.textContent=m;clearTimeout(window._st);window._st=setTimeout(()=>sv.textContent='',2500)};
-async function save(fn){if(!db){flash('Not saved: saving is off here.');return false}try{await fn();flash('Saved.');return true}catch(e){flash('Could not save that change.');return false}}
+async function save(fn){if(!db){flash('Not saved: saving is off here.');return false}try{await fn();flash('Saved.');return true}catch(e){flash(e&&e.message==='no_token'?'Not saved: GitHub token missing on Vercel.':'Could not save that change.');return false}}
 
 function entries(day){if(!D[day])return[];const d=D[day],tm={};d.trades.forEach(t=>tm[t.n]=t);
  return d.notes.filter(n=>n.kind==='entry'&&tm[n.trade]).map(n=>{let f=feel(day,n);if(!f){const m=mins(n.t);const pr=d.notes.filter(x=>x.t<=n.t&&mins(x.t)>=m-5&&feel(day,x)).pop();f=pr?feel(day,pr):''}return{...tm[n.trade],cat:n.cat,feel:f||'no mood noted',day}})}
@@ -313,9 +313,20 @@ addEventListener('scroll',()=>{document.getElementById('totop').hidden=scrollY<5
 document.getElementById('tabs').addEventListener('click',()=>setTimeout(refreshNav));
 {const rd=renderDay;renderDay=function(){rd();refreshNav()}}
 {const ap=allPanels,dp=dayPanels;allPanels=function(){ap();refreshNav()};dayPanels=function(){dp();refreshNav()}}
-if(VIEWONLY){document.getElementById('assess').hidden=true;const a=document.getElementById('ast');a.textContent='View-only copy. Write notes, change moods and press Assess in the Claude app.'}
+if(HOSTED){document.getElementById('assess').hidden=true;const a=document.getElementById('ast');a.textContent='Notes and moods you add here save to GitHub. Ask Claude to "pull my journal notes" to assess them.'}
 allPanels();renderDay();
-(async()=>{try{db=await window.claude?.use?.('db');if(!db)return;
+function hostDb(){const subs={},cache={live:{},moods:{},texts:{}};
+ const snap=c=>({docs:Object.entries(cache[c]).map(([id,v])=>({id,data:()=>v})),metadata:{fromCache:false}});
+ const fire=c=>(subs[c]||[]).forEach(f=>f(snap(c)));
+ const post=async b=>{const r=await fetch('/api/db',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error||r.status)}};
+ const load=fetch('/api/db',{cache:'no-store'}).then(r=>r.ok?r.json():r.json().then(e=>{throw new Error(e.error)})).then(d=>{for(const c in cache)Object.assign(cache[c],d[c]||{});for(const c in cache)fire(c)}).catch(e=>flash(e.message==='no_token'?'Saving is not set up yet (GitHub token missing).':'Could not load saved notes.'));
+ const doc=path=>{const[c,id]=path.split('/');return{
+  set:async v=>{await post({op:'set',col:c,id,data:v});cache[c][id]=v;fire(c)},
+  update:async v=>{await post({op:'update',col:c,id,data:v});cache[c][id]={...(cache[c][id]||{}),...v};fire(c)},
+  delete:async()=>{await post({op:'delete',col:c,id});delete cache[c][id];fire(c)}}};
+ return{doc,collection:c=>({onSnapshot:f=>{(subs[c]??=[]).push(f);load.then(()=>f(snap(c)));return()=>{}},
+  add:async v=>{const id='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await doc(c+'/'+id).set(v);return{id}}})}}
+(async()=>{try{db=HOSTED?hostDb():await window.claude?.use?.('db');if(!db)return;
  db.collection('moods').onSnapshot(snap=>{for(const k in OV)delete OV[k];snap.docs.forEach(x=>{OV[x.id]=x.data().feel??''});
   document.querySelectorAll('#log select.md').forEach(sel=>{const k=sel.dataset.k;if(!(k in OV)||sel===document.activeElement)return;const v=OV[k];if(![...sel.options].some(o=>o.value===v))sel.add(new Option(v,v));sel.value=v;sel.classList.toggle('blank',!v);setChip(k,v)});allPanels();dayPanels()},()=>{});
  db.collection('texts').onSnapshot(snap=>{snap.docs.forEach(x=>{TX[x.id]=x.data().text??''});renderDay()},()=>{});
