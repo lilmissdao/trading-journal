@@ -297,9 +297,20 @@ function dayPanels(){
  document.getElementById('dpay').innerHTML=payHTML(entries(cur));
  document.getElementById('dhab').innerHTML=D[cur]?`<p class="note">9:30 AM to 4:00 PM. Orange blocks are times away from the desk; thin marks are entries.</p>${KEY}${tlHTML(cur,false)}`:'<p class="empty">Nothing yet. This fills in after you press Assess.</p>';
 }
+function cumHTML(ALL){const W=[[7,'7 days'],[30,'30 days'],[90,'90 days'],[0,'All days']];
+ const back=n=>{const d=new Date(TODAY+'T12:00:00');d.setDate(d.getDate()-n+1);return d.toISOString().slice(0,10)};
+ const S=W.map(([n])=>{const a=n?ALL.filter(x=>x.day>=back(n)&&x.day<=TODAY):ALL;return{a,days:new Set(a.map(x=>x.day)).size}});
+ const met=(get)=>S.map(({a})=>{const v=a.map(get),n=v.length,s=v.reduce((p,x)=>p+x.pnl,0),sp=v.reduce((p,x)=>p+x.pct,0),w=v.filter(x=>x.pnl>0).length;
+  return{n,s,sp,w,avg:n?s/n:null,avp:n?sp/n:null,best:n?v.reduce((m,x)=>x.pnl>m.pnl?x:m):null,worst:n?v.reduce((m,x)=>x.pnl<m.pnl?x:m):null}});
+ const bold=vals=>{const nums=vals.filter(v=>v!=null),mx=Math.max(...nums),mn=Math.min(...nums),diff=new Set(nums.map(v=>v.toFixed(2))).size>1;return vals.map(v=>v==null?'<td class="r muted">—</td>':`<td class="r"><span class="${cls(v)}">${diff&&((v===mx&&v>0)||(v===mn&&v<0))?'<b>'+$m(v)+'</b>':$m(v)}</span>`)};
+ const row=(lab,cells,c='')=>`<tr${c?` class="${c}"`:''}><td>${lab}</td>${cells.join('')}</tr>`;
+ const money=(lab,vals,pcts,c)=>row(lab,bold(vals).map((h,i)=>h.endsWith('</td>')?h:h+` <small>${pc(pcts[i])}</small></td>`),c);
+ const sec=(name,M)=>`<tr class="grp"><td colspan="5">${name}</td></tr>`+row('Won',M.map(m=>`<td class="r">${m.n?`${m.w} of ${m.n} <small>${Math.round(m.w/m.n*100)}%</small>`:'—'}</td>`))+money('Average per trade',M.map(m=>m.avg),M.map(m=>m.avp))+money('Best trade',M.map(m=>m.best&&m.best.pnl),M.map(m=>m.best&&m.best.pct))+money('Worst trade',M.map(m=>m.worst&&m.worst.pnl),M.map(m=>m.worst&&m.worst.pct))+money('Total '+name.toLowerCase(),M.map(m=>m.n?m.s:null),M.map(m=>m.sp),'tot');
+ const B=met(x=>({pnl:x.pnl,pct:x.pct})),H=met(x=>({pnl:x.ns.pnl,pct:x.ns.pct}));
+ return`<h3>Running totals</h3><p class="note" style="margin:0 0 6px">Counted back from today (${esc(dname(TODAY))}), calendar days.</p><div class="scroll"><table class="ctab"><thead><tr><th></th>${W.map(w=>`<th class="r">${w[1]}</th>`).join('')}</tr></thead><tbody>${row('Days traded',S.map(s=>`<td class="r">${s.days}</td>`))}${row('Trades',S.map(s=>`<td class="r">${s.a.length}</td>`))}${sec('Bracket',B)}${sec('Hand exits',H)}</tbody></table></div><p class="note">Per 1 share; % is of a $100,000 account. Bracket = what really happened. Hand exits = where you said you'd get out (bracket result when you didn't say). Open trades and test trades are left out; Dec 14's lose-on-purpose trades count flipped (B-book). Bold = each row's biggest gain and biggest loss.</p>`}
 function allPanels(){const ALL=DAYS.flatMap(entries),tot=ALL.reduce((a,x)=>a+x.pnl,0);
  document.getElementById('alln').textContent=`${DAYS.length} day${DAYS.length>1?'s':''} assessed, ${ALL.length} Alpaca trades, ${$m(tot)} per share in total (with the bracket). Trades you only wrote about are left out.`;
- document.getElementById('apay').innerHTML=payHTML(ALL,true);
+ document.getElementById('apay').innerHTML=(ALL.length?cumHTML(ALL):'')+payHTML(ALL,true);
  document.getElementById('ahab').innerHTML=`<p class="note">Each line is one day, 9:30 AM to 4:00 PM. Orange blocks are times away from the desk; thin marks are entries.</p>${KEY}`+DAYS.map(d=>tlHTML(d,true)).join('');
  const pat=[],sum=a=>a.reduce((p,x)=>p+x.pnl,0),away=ALL.filter(x=>x.away),wat=ALL.filter(x=>!x.away);
  if(away.length)pat.push(`Trades left open while away: ${away.length}, ${$m(sum(away))}. Watched trades: ${wat.length}, ${$m(sum(wat))}.`);
