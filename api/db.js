@@ -2,12 +2,12 @@
 // Needs a GITHUB_TOKEN env var (fine-grained, this repo only, Contents: read and write).
 const REPO = 'lilmissdao/trading-journal', BRANCH = 'notes', FILE = 'notes.json';
 const API = `https://api.github.com/repos/${REPO}/contents/${FILE}`;
-const COLS = ['live', 'moods', 'texts'];
+const COLS = ['live', 'moods', 'texts', 'days'];
 const gh = (url, opt = {}) => fetch(url, { ...opt, headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json', 'User-Agent': 'trading-journal', ...(opt.headers || {}) } });
 
 async function load() {
   const r = await gh(`${API}?ref=${BRANCH}`, { cache: 'no-store' });
-  if (r.status === 404) return { data: { live: {}, moods: {}, texts: {} }, sha: null };
+  if (r.status === 404) return { data: Object.fromEntries(COLS.map(c => [c, {}])), sha: null };
   if (!r.ok) throw new Error('github_read_' + r.status);
   const j = await r.json();
   const data = JSON.parse(Buffer.from(j.content, 'base64').toString('utf8') || '{}');
