@@ -67,7 +67,7 @@ ul.hb{margin:8px 0 0;padding-left:20px}
 tr.grp td{font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;padding-top:14px!important;border-bottom:2px solid currentColor}tr.grp.pos td{color:var(--up)}tr.grp.neg td{color:var(--dn)}tr.grp.oth td{color:#7a5cff}tr.gsub td{font-style:italic;color:var(--muted,#5b6775)}
 .bgrp{font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;margin:12px 0 2px;padding-bottom:3px;border-bottom:2px solid currentColor}.bgrp.pos{color:var(--up)}.bgrp.neg{color:var(--dn)}.bgrp.oth{color:#7a5cff}
 @media(prefers-color-scheme:dark){tr.grp.oth td,.bgrp.oth{color:#b4a3ff}}
-.newbar{position:sticky;top:0;z-index:6;background:var(--bg);display:grid;grid-template-columns:92px 1fr 132px 150px;gap:12px;align-items:start;padding:12px 14px;border:2px solid var(--acc);border-radius:12px;margin:10px 0 14px;box-shadow:0 6px 18px rgb(0 0 0/.10)}.newbar[hidden]{display:none}.newbar .now{padding-top:6px;text-align:right}.nbh{padding-top:8px;font-size:12px}
+.newbar{position:sticky;top:0;z-index:6;background:var(--bg);display:grid;grid-template-columns:92px 1fr 132px 150px;gap:12px;align-items:start;padding:12px 14px;border:2px solid var(--acc);border-radius:12px;margin:10px 0 14px;box-shadow:0 6px 18px rgb(0 0 0/.10)}.newbar[hidden]{display:none}.nbx{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:13px}.nbx .lbl{font-weight:600;margin-right:4px}.nbx .mk button[disabled]{opacity:.4;cursor:default}.lb{display:inline-block;margin-top:4px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;background:light-dark(#10223a14,#e8f1f81f)}.lb.c{background:#1f8a5b;color:#fff}.lb.i{background:#c0392b;color:#fff}.newbar .now{padding-top:6px;text-align:right}.nbh{padding-top:8px;font-size:12px}
 @media(max-width:600px){.newbar{grid-template-columns:auto 1fr;gap:8px 10px;padding:10px}.newbar .newtx{grid-column:1/-1;grid-row:2}.newbar .now{text-align:left;padding-top:4px}.newbar .nbm{justify-self:end}.nbh{display:none}}
 h2,h3{scroll-margin-top:110px}
 .ctab tr.tot td{background:color-mix(in srgb,var(--acc) 18%,var(--bg));font-weight:700;font-size:15px;border-top:3px solid var(--acc)!important;border-bottom:3px solid var(--acc)!important}.ctab tr.tot td:first-child{font-size:16px}
@@ -164,7 +164,7 @@ const dg=d=>DG[d]??(D[d]&&D[d].guess)??'';const dga=d=>DGA[d]??(D[d]&&D[d].guess
 const etHM=iso=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]));return p.hour+':'+p.minute};
 const callOpen=d=>d===TODAY&&nowT()<'09:50';
 let LIVE=[],db=null,busy=false,pend=false,view='day';
-const draft={text:'',t:'',feel:''};
+const draft={text:'',t:'',feel:'',entry:'',mark:''};
 const key=(day,n)=>day+'_'+(n.id||n.t.replace(':',''));
 const setChip=(k,v)=>{const c=document.getElementById('c_'+k);if(!c)return;c.textContent=v||'+';c.classList.toggle('add',!v);['pos','neg','oth'].forEach(x=>c.classList.toggle(x,!!v&&gcls(v)===x))};
 const mk=(day,n)=>{const k=day+'_T'+n;return k in MK?MK[k]:((D[day]&&D[day].marks&&D[day].marks[n])||'')};
@@ -182,7 +182,10 @@ function entries(day){if(!D[day])return[];const d=D[day],tm={};d.trades.filter(t
 
 function moodCell(k,fv,label){return`<button class="chip${fv?' '+gcls(fv):' add'}" id="c_${k}" data-k="${k}" aria-label="Mood at ${label}: ${fv?esc(fv)+', click to change':'none, click to add'}">${fv?esc(fv):'+'}</button><select hidden class="md${fv?'':' blank'}" data-k="${k}" aria-label="Mood at ${label}">${moodOpts(fv,'—')}</select>`}
 function txCell(k,txt){return`<div class="tx${txt?'':' nn'}" tabindex="0" role="button" data-k="${k}" aria-label="Edit note">${txt?esc(txt):'No note'}</div>`}
-const newBar=()=>`<div class="now" id="nt">${draft.t?`<b>${t12(draft.t)}</b>`:`<b>${t12(nowT())}</b>now`}</div><textarea class="newtx" id="newtx" rows="1" placeholder="Click and type what you're thinking…" aria-label="New note"></textarea><div class="nbm">${moodCell('NEW',draft.feel,'new note')}</div><small class="muted nbh">Enter saves · Shift+Enter new line</small>`;
+const newBar=()=>`<div class="now" id="nt">${draft.t?`<b>${t12(draft.t)}</b>`:`<b>${t12(nowT())}</b>now`}</div><textarea class="newtx" id="newtx" rows="1" placeholder="Click and type what you're thinking…" aria-label="New note"></textarea><div class="nbm">${moodCell('NEW',draft.feel,'new note')}</div><small class="muted nbh">Enter saves · Shift+Enter new line</small><div class="nbx" id="nbx">${nbx()}</div>`;
+const ENL={about:'About to get in',in:'Just got in'},MKL={confident:'Confident',impulsive:'Impulsive'};
+function nbx(){return`<span><span class="lbl">Trade entry:</span><span class="mk nbk" role="group" aria-label="Is this note about an entry">${[['about','About to get in'],['in','Just got in'],['','No']].map(([v,l])=>`<button type="button" data-ne="${v}" aria-pressed="${draft.entry===v}">${l}</button>`).join('')}</span></span><span><span class="lbl">Mark:</span><span class="mk nbk" role="group" aria-label="Confident or impulsive">${[['confident','Confident'],['impulsive','Impulsive'],['','Not marked']].map(([v,l])=>`<button type="button" class="m-${v||'none'}" data-nm="${v}" aria-pressed="${draft.mark===v}"${draft.entry?'':' disabled'}>${l}</button>`).join('')}</span></span>`}
+const lbHTML=n=>n.entry?`<br><span class="lb">${ENL[n.entry]||esc(n.entry)}</span> ${n.mark?`<span class="lb ${n.mark==='confident'?'c':'i'}">${MKL[n.mark]||esc(n.mark)}</span>`:'<span class="lb">Not marked</span>'}`:'';
 const newRow=()=>`<tr class="newrow"><td class="r now" id="nt0">${draft.t?`<b>${t12(draft.t)}</b>`:`<b>${t12(nowT())}</b>now`}</td><td></td><td><textarea class="newtx" id="newtx" rows="1" placeholder="Click and type what you're thinking…" aria-label="New note">${esc(draft.text)}</textarea></td><td>${moodCell('NEW',draft.feel,'new note')}</td><td class="muted"><small>Enter saves · Shift+Enter new line</small></td><td></td></tr>`;
 
 var renderDay;renderDay=function(){
@@ -204,11 +207,11 @@ var renderDay;renderDay=function(){
  const focused=document.activeElement?.id==='newtx',caret=focused?document.activeElement.selectionStart:0;
  const rows=[...d.notes.map(n=>({n,live:false})),...live.map(x=>({n:x,live:true}))].sort((a,b)=>a.n.t<b.n.t?-1:a.n.t>b.n.t?1:0);
  let h=rows.map(({n,live})=>{
-  if(live){const k='L_'+n.id;return`<tr class="live"><td class="r">${t12(n.t)}</td><td></td><td>${txCell(k,n.text)}</td><td>${moodCell(k,n.feel||'',t12(n.t))}</td><td><span class="muted">Not assessed yet</span><br><button class="del" data-id="${esc(n.id)}">Delete</button></td><td class="r"></td></tr>`}
+  if(live){const k='L_'+n.id;return`<tr class="live"><td class="r">${t12(n.t)}</td><td></td><td>${txCell(k,n.text)}${lbHTML(n)}</td><td>${moodCell(k,n.feel||'',t12(n.t))}</td><td><span class="muted">Not assessed yet</span><br><button class="del" data-id="${esc(n.id)}">Delete</button></td><td class="r"></td></tr>`}
   const t=tm[n.trade],en=n.kind==='entry',k=key(cur,n),txt=k in TX?TX[k]:(n.text==='No note'||n.text==='(no note for this trade)'?'':n.text);
   const res=en&&t?(t.test?'<small class="muted">Test, not counted</small><br>':t.flip?'<small class="muted">Flipped (B-book)</small><br>':'')+`<small>Real</small> <span class="${cls(t.pnl)}">${$m(t.pnl)}</span> <small>${pc(t.pct)}</small><br><small>Hand exits</small> <span class="${cls(t.ns.pnl)}">${$m(t.ns.pnl)}</span> <small>${pc(t.ns.pct)}</small>`:en&&n.trade?'<span class="muted">Still open</span>':'';
   const mv=en&&t?mk(cur,t.n):'',hdr=en&&t?`<tr class="th"><td colspan="6"><span class="thl">Trade #${t.n} · ${t.side==='Buy'?'Long':'Short'} at ${t12(t.time)}</span><span class="mk" role="group" aria-label="How you got in on trade ${t.n}">${[['confident','Confident'],['impulsive','Impulsive'],['','Not marked']].map(([v,l])=>`<button data-mk="${t.n}" data-v="${v}" class="m-${v||'none'}" aria-pressed="${mv===v}"${VIEWONLY&&false?' disabled':''}>${l}</button>`).join('')}</span></td></tr>`:'';
-  if(only&&!en)return'';return hdr+`<tr class="${en?'ent':''}"><td class="r">${t12(n.t)}</td><td>${n.trade?'#'+n.trade+(en&&t?' '+t.side.toLowerCase():''):''}</td><td>${txCell(k,txt)}</td><td>${moodCell(k,feel(cur,n),t12(n.t))}</td><td><span class="${en?'cat':''}">${esc(n.cat)}</span>${n.tag?`<span class="tag">${esc(n.tag)}</span>`:''}</td><td class="r">${res}</td></tr>`}).join('');
+  if(only&&!en)return'';return hdr+`<tr class="${en?'ent':''}"><td class="r">${t12(n.t)}</td><td>${n.trade?'#'+n.trade+(en&&t?' '+t.side.toLowerCase():''):''}</td><td>${txCell(k,txt)}${lbHTML(n)}</td><td>${moodCell(k,feel(cur,n),t12(n.t))}</td><td><span class="${en?'cat':''}">${esc(n.cat)}</span>${n.tag?`<span class="tag">${esc(n.tag)}</span>`:''}</td><td class="r">${res}</td></tr>`}).join('');
  document.querySelector('#log tbody').innerHTML=h||`<tr><td colspan="6" class="muted">No notes for this day.</td></tr>`;
  const nt=document.getElementById('newtx');if(nt){grow(nt);if(focused){nt.focus();nt.setSelectionRange(caret,caret)}}
  const nb=document.getElementById('newbar');nb.hidden=VIEWONLY||cur!==TODAY;if(!VIEWONLY&&cur===TODAY&&!nb.firstChild)nb.innerHTML=newBar();
@@ -224,6 +227,7 @@ setInterval(()=>{const nt=document.getElementById('nt');if(nt&&!draft.t)nt.inner
 const liveDoc=k=>LIVE.find(x=>'L_'+x.id===k);
 const tbody=document.querySelector('#log tbody'),logSec=tbody.closest('.in');
 logSec.addEventListener('click',e=>{
+ const nb=e.target.closest('.nbk button');if(nb){if(nb.disabled)return;if('ne' in nb.dataset){draft.entry=nb.dataset.ne;if(!draft.entry)draft.mark=''}else draft.mark=nb.dataset.nm;document.getElementById('nbx').innerHTML=nbx();return}
  if(VIEWONLY&&e.target.closest('button.chip,.tx,button.del')){flash('View-only copy. Edit in the Claude app.');return}
  const b=e.target.closest('button.chip');if(b){const sel=b.nextElementSibling;b.hidden=true;sel.hidden=false;busy=true;sel.focus();try{sel.showPicker?.()}catch(_){}return}
  const del=e.target.closest('button.del');if(del){if(del.dataset.sure){const id=del.dataset.id;LIVE=LIVE.filter(x=>x.id!==id);renderDay();save(()=>db.doc('live/'+id).delete())}else{del.dataset.sure='1';del.textContent='Click again to delete'}return}
@@ -239,9 +243,9 @@ logSec.addEventListener('change',e=>{const sel=e.target.closest('select.md');if(
  const L=liveDoc(k);if(L){L.feel=v;save(()=>db.doc('live/'+L.id).update({feel:v}));return}
  OV[k]=v;allPanels();dayPanels();save(()=>db.doc('moods/'+k).set({feel:v,day:k.slice(0,10),at:new Date().toISOString()}))});
 async function addNote(){const text=draft.text.trim();if(!text)return;if(!db){flash('Not saved: saving is off here.');return}
- const doc={day:TODAY,t:draft.t||nowT(),text,feel:draft.feel,at:new Date().toISOString()};
+ const doc={day:TODAY,t:draft.t||nowT(),text,feel:draft.feel,entry:draft.entry,mark:draft.entry?draft.mark:'',at:new Date().toISOString()};
  const ok=await save(async()=>{const r=await db.collection('live').add(doc);if(!LIVE.some(x=>x.id===r.id))LIVE.push({id:r.id,...doc})});
- if(ok){draft.text='';draft.t='';draft.feel='';const nt=document.getElementById('newtx');if(nt){nt.value='';grow(nt);nt.focus()}document.getElementById('nt').innerHTML=`<b>${t12(nowT())}</b>now`;setChip('NEW','');const ns=document.querySelector('select.md[data-k=NEW]');if(ns){ns.value='';ns.classList.add('blank')}renderDay()}}
+ if(ok){draft.text='';draft.t='';draft.feel='';draft.entry='';draft.mark='';const nx=document.getElementById('nbx');if(nx)nx.innerHTML=nbx();const nt=document.getElementById('newtx');if(nt){nt.value='';grow(nt);nt.focus()}document.getElementById('nt').innerHTML=`<b>${t12(nowT())}</b>now`;setChip('NEW','');const ns=document.querySelector('select.md[data-k=NEW]');if(ns){ns.value='';ns.classList.add('blank')}renderDay()}}
 function openTx(el){busy=true;const k=el.dataset.k,old=el.classList.contains('nn')?'':el.textContent;const ta=document.createElement('textarea');ta.className='ted';ta.value=old;ta.rows=Math.max(2,Math.ceil(old.length/60));el.replaceWith(ta);ta.focus();ta.setSelectionRange(old.length,old.length);
  let done=false;const finish=keep=>{if(done)return;done=true;const v=keep?ta.value.trim():old;const nd=document.createRange().createContextualFragment(txCell(k,v)).firstChild;ta.replaceWith(nd);busy=false;
   if(keep&&v!==old){const L=liveDoc(k);if(L){L.text=v;save(()=>db.doc('live/'+L.id).update({text:v}))}else{TX[k]=v;save(()=>db.doc('texts/'+k).set({text:v,day:k.slice(0,10),at:new Date().toISOString()}))}}
@@ -319,16 +323,11 @@ const pnlB=v=>`<span class="${cls(v)}">${$m(v)}</span>`;
 function stratRows(list,on,cards,label){return SORD.map(k=>`<div class="srow${k===on?' on':''}"><h4>${SN[k][0]}${k===on?`<span class="sbadge">${label}</span>`:''}</h4><p class="sd">${SN[k][1]}</p><div class="figs">${cards(k)}</div></div>`).join('')}
 function dayStrats(day,RT){const on=D[day].strategy,a=RT.map(x=>({...x,day}));
  return`<h3 style="margin-top:18px">Strategies on this day</h3><p class="note" style="margin:0 0 4px">SL = stop loss, PT = profit target. Same entries, three ways to get out. The highlighted one is what you really traded (your real fills); the others are played out on the 1-minute TQQQ chart.</p>`+stratRows(a,on,k=>{const g=sagg(a,k);return fig(pnlB(g.s),`P&L per share (${pc(g.sp)})${k===on?', real':', simulated'}`)+fig(`${g.w} of ${g.n}`,`Won (${g.n?Math.round(g.w/g.n*100):0}%)`)+fig(`${g.st}`,`Hit the SL${k===on?' (on the chart)':''}`)+(k==='4654'?fig(`${g.tg}`,`Hit the PT${k===on?' (on the chart)':''}`):'')},'You traded this')+`<p class="note">Per 1 share; % is of a $100,000 account. Simulated trades start at your real entry price, check each 1-minute bar's high and low after the entry minute, and take off 2.1¢ for slippage (your average). If the SL and PT fall in the same bar, the SL counts.</p>`}
-function waitKind(x){const g=grpOf(x.feel),m=mk(x.day,x.n);
- if(m==='confident')return'wait';if(m==='impulsive')return'imp';
- if(/Revenge|Chased|Itching|impulsive/i.test(x.tag))return'imp';
- if(/^Gut|^Unsure/.test(x.cat))return'imp';
- if(x.feel==='contrarian')return'imp';
- if(g==='Positive')return'wait';if(g==='Negative')return'imp';
- if(/^Good setup/.test(x.cat)||x.scan==='agreed'||/^Obvious|^Setup failed/.test(x.group||''))return'wait';
- if(/^Panic|^No setup/.test(x.group||''))return'imp';return'unk'}
+function waitKind(x){const m=mk(x.day,x.n);return m==='confident'?'wait':m==='impulsive'?'imp':''}
 const OPENW=new Set();document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('wd')){d.open?OPENW.add(d.dataset.k):OPENW.delete(d.dataset.k)}},true);
-function waitHTML(ALL,sk){const L=ALL.filter(x=>!x.flip).map(x=>sk?{...x,...sv(x,sk)}:x),K=[['wait','Confident / waited'],['imp','Impulsive / no setup'],['unk','Can\'t tell']],KS={wait:'Confident',imp:'Impulsive',unk:'Can\'t tell'};
+function waitHTML(ALL,sk){const LA=ALL.filter(x=>!x.flip).map(x=>sk?{...x,...sv(x,sk)}:x),L=LA.filter(x=>waitKind(x)),K=[['wait','Confident'],['imp','Impulsive']],KS={wait:'Confident',imp:'Impulsive'};
+ const TTL='Marked Confident vs. Impulsive';
+ if(!L.length){const m=`<p class="note">No trades marked yet. Mark a trade Confident or Impulsive (in the day log, or when you write an entry note) and it shows up here. Trades you leave unmarked are left out.</p>`;return sk?`<details class="wd" data-k="${sk}"${OPENW.has(sk)?' open':''}><summary>${TTL}</summary>${m}</details>`:`<h3 style="margin-top:22px">${TTL}</h3>`+m}
  const days=[...new Set(L.map(x=>x.day))].sort();
  const ag=a=>({n:a.length,s:a.reduce((p,x)=>p+x.pnl,0),sp:a.reduce((p,x)=>p+x.pct,0),w:a.filter(x=>x.pnl>0).length});
  const R=[...days.map(d=>({l:dname(d),a:L.filter(x=>x.day===d)})),{l:'All days',a:L,tot:1}].map(r=>({...r,g:Object.fromEntries(K.map(([k])=>[k,ag(r.a.filter(x=>waitKind(x)===k))]))}));
@@ -336,11 +335,11 @@ function waitHTML(ALL,sk){const L=ALL.filter(x=>!x.flip).map(x=>sk?{...x,...sv(x
  const body=R.filter(r=>!r.tot),all=body.flatMap(r=>K.map(([k])=>r.g[k].n?r.g[k].s:null)).filter(v=>v!=null),MX=Math.max(...all),MN=Math.min(...all);
  const cell=(r,k)=>{const g=r.g[k],N=r.a.length;if(!g.n)return'<td class="r muted">—</td>';const rs=K.map(([q])=>r.g[q].n?r.g[q].s:null).filter(v=>v!=null),bx=g.s===Math.max(...rs)&&g.s>0||g.s===Math.min(...rs)&&g.s<0,star=!r.tot&&body.length>1&&(g.s===MX&&g.s>0||g.s===MN&&g.s<0)?'★ ':'';
   return`<td class="r">${g.n} of ${N} <small>(${Math.round(g.n/N*100)}%)</small><br><span class="${cls(g.s)}">${star}${bx?'<b>'+$m(g.s)+'</b>':$m(g.s)}</span> <small>${pc(g.sp)}</small><br><small>${$m(g.s/g.n)} per trade<br>${g.w} won</small></td>`};
- const tw=R.find(r=>r.tot),gap=tw.g.wait.n&&tw.g.imp.n?tw.g.wait.s/tw.g.wait.n-tw.g.imp.s/tw.g.imp.n:null,all_=ag(L),noimp=all_.s-tw.g.imp.s;
- const inner=`<div class="scroll"><table class="ctab wtab"><thead><tr><th>Day</th>${K.map(k=>`<th class="r"><span class="lg">${k[1]}</span><span class="sm">${KS[k[0]]}</span></th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr${r.tot?' class="tot"':''}><td>${esc(r.l)}<br><small class="muted">${r.a.length} trades, ${$m(ag(r.a).s)}</small></td>${K.map(([k])=>cell(r,k)).join('')}</tr>`).join('')}</tbody></table></div>
-<div class="figs" style="margin-top:10px">${gap!=null?fig(pnlB(gap),'$ per trade: waited minus impulsive (above 0 = waiting pays more)'):''}${fig(pnlB(tw.g.imp.s),`What impulsive trades made or cost in total (${pc(tw.g.imp.sp)})`)}${fig(pnlB(noimp),`Total P&L without the impulsive trades (vs. ${$m(all_.s)} with all trades)`)}</div>
-<p class="note">Per 1 share; % of a $100,000 account. <b>Waited</b> = you marked it Confident; if not marked, a positive mood (calm, confident, patient…), or, with no mood, the scanner agreed. <b>Impulsive</b> = you marked it Impulsive; if not marked, gut, unsure, revenge or chased, a contrarian or negative mood, or no setup. Bold = row's biggest +/−; ★ = best/worst overall.</p>`;
- return sk?`<details class="wd" data-k="${sk}"${OPENW.has(sk)?' open':''}><summary>Waiting vs. impulsive with this strategy</summary>${inner}</details>`:`<h3 style="margin-top:22px">Waiting vs. impulsive</h3><p class="note" style="margin:0 0 6px">How often you waited for a good move, and what each kind made or cost (real trades). Main number to watch: <b>$ per trade</b> (fair even when the counts differ); net P&L shows the total effect.</p>`+inner}
+ const tw=R.find(r=>r.tot),gap=tw.g.wait.n&&tw.g.imp.n?tw.g.wait.s/tw.g.wait.n-tw.g.imp.s/tw.g.imp.n:null,all_=ag(LA),noimp=all_.s-tw.g.imp.s;
+ const inner=`<div class="scroll"><table class="ctab wtab"><thead><tr><th>Day</th>${K.map(k=>`<th class="r"><span class="lg">${k[1]}</span><span class="sm">${KS[k[0]]}</span></th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr${r.tot?' class="tot"':''}><td>${esc(r.l)}<br><small class="muted">${r.a.length} of ${(r.tot?LA:LA.filter(x=>x.day===r.a[0].day)).length} trades marked</small></td>${K.map(([k])=>cell(r,k)).join('')}</tr>`).join('')}</tbody></table></div>
+<div class="figs" style="margin-top:10px">${gap!=null?fig(pnlB(gap),'$ per trade: confident minus impulsive (above 0 = confident pays more)'):''}${fig(pnlB(tw.g.imp.s),`What impulsive trades made or cost in total (${pc(tw.g.imp.sp)})`)}${fig(pnlB(noimp),`Total P&L without the impulsive trades (vs. ${$m(all_.s)} with all trades)`)}</div>
+<p class="note">Per 1 share; % of a $100,000 account. Only trades you marked Confident or Impulsive count; unmarked trades are left out. Bold = row's biggest +/−; ★ = best/worst overall.</p>`;
+ return sk?`<details class="wd" data-k="${sk}"${OPENW.has(sk)?' open':''}><summary>${TTL} with this strategy</summary>${inner}</details>`:`<h3 style="margin-top:22px">${TTL}</h3>`+inner}
 function cumHTML(ALL){const W=[[7,'Last 7 days'],[30,'Last 30 days'],[90,'Last 90 days'],[0,'All days']];
  const back=n=>{const d=new Date(TODAY+'T12:00:00');d.setDate(d.getDate()-n+1);return d.toISOString().slice(0,10)};
  const win=n=>n?ALL.filter(x=>x.day>=back(n)&&x.day<=TODAY):ALL;
