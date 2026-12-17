@@ -361,9 +361,10 @@
    "stop": null,
    "tgt": null,
    "setups": [
-    "gut"
+    "gut",
+    "trend"
    ],
-   "at": "2026-12-17T20:45:24.389Z"
+   "at": "2026-12-17T20:45:32.230Z"
   },
   "vmxrpgb0z1tzg": {
    "day": "2026-12-17",
