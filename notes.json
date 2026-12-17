@@ -652,8 +652,11 @@
    "px": 51.27,
    "stop": null,
    "tgt": null,
-   "setups": [],
-   "at": "2026-12-17T19:59:39.056Z"
+   "setups": [
+    "thru",
+    "ceiling"
+   ],
+   "at": "2026-12-17T19:59:47.338Z"
   }
  },
  "moods": {
