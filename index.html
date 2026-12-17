@@ -32,7 +32,7 @@ tr.ent td{background:var(--card)}tr.ent td:first-child{box-shadow:inset 4px 0 va
 #log td:nth-child(4){width:132px}#log select.md{width:124px}
 .tx{cursor:text;border-radius:6px;padding:2px 4px;margin:-2px -4px}.tx:hover,.tx:focus-visible{background:var(--card);outline:1px dashed var(--line)}.tx.nn{color:var(--mute);font-style:italic}
 .ted,.newtx{width:100%;font:16px/1.45 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;resize:vertical}
-.newtx{border-style:dashed;resize:none;overflow:hidden}.newtx:focus{border-style:solid;border-color:var(--acc);outline:none}
+.newtx{border-style:dashed;resize:none;overflow:hidden;min-height:38px}.newtx:focus{border-style:solid;border-color:var(--acc);outline:none}
 tr.newrow td{background:transparent}.now{color:var(--mute)}.now b{display:block;font-weight:600;color:var(--ink)}
 .del{font:13px Inter,sans-serif;background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;padding:4px 0;min-height:32px}tr.live td{background:light-dark(#fff8f0,#1a2230)}.muted{color:var(--mute)}
 button.chip{font-family:inherit;color:var(--ink);cursor:pointer}button.chip.add{background:transparent;border-style:dashed;color:var(--mute)}button.chip:hover,button.chip:focus-visible{border-color:var(--acc)}
@@ -128,7 +128,7 @@ tr.gsub td{background:var(--card);font-weight:600;font-style:normal!important}
 
 <section class="band" id="vcmb" hidden><div class="in">
 <h2>Setup combos</h2>
-<p class="note">Pick a line, then how price moves at it. Options that wouldn't make sense with what you already picked are grayed out. Pick two lines when they sit at the same price. Gut can be added to anything. For an Entered note, your Alpaca fill gives the direction.</p>
+<p class="note">Pick a line, then how price moves at it. Options that wouldn't make sense with what you already picked are grayed out. Pick two lines only when they sit at the same price (one VWAP line at most, and Box goes alone). Gut can be added to anything. For an Entered note, your Alpaca fill gives the direction.</p>
 <div id="acmb"></div>
 </div></section>
 
@@ -198,16 +198,25 @@ const LN=Object.fromEntries([...STC,...STM,...STX]);
 // side unknown (an "Entered" note): either direction that fits; the Alpaca fill decides later. "Phantom exit" reads the side the other way.
 function cst(c,side,entry){c=c||[];const lines=c.filter(k=>STC.some(m=>m[0]===k)),mv=c.filter(k=>STM.some(m=>m[0]===k)),pb=c.includes('pullback'),gut=c.includes('gut');
  let sd=/^(long|buy)$/i.test(side||'')?0:/^short$/i.test(side||'')?1:-1;if(entry==='wouldout'&&sd>=0)sd=1-sd;
- if(pb&&(lines.length||mv.length)||mv.length>1)return{bad:1};
+ if(pb&&(lines.length||mv.length)||mv.length>1||lines.length>2||lines.filter(l=>l[0]==='v').length>1||lines.includes('box')&&lines.length>1)return{bad:1};
  const G=n=>gut?[...n,'Gut']:n;
- if(!lines.length){if(mv.length)return{names:[],done:0};if(pb)return{names:G([sd<0?'Pullback':CMB.pullback[''][sd]]),done:1};return{names:G([]),done:gut}}
+ if(!lines.length){if(mv.length)return{names:[],done:0};if(pb)return{names:G([sd<0?'Pullback':CMB.pullback[''][sd]]),done:1,ds:sd<0?[0,1]:[sd],pb:1,gut};return{names:G([]),done:gut,gut}}
  const dirs=sd<0?[0,1]:[sd],ok=[];for(const m of(mv.length?mv:['bounce','thru','to']))for(const d of dirs)if(lines.every(l=>((CMB[l]||{})[m]||[])[d]))ok.push([m,d]);
  if(!ok.length)return{bad:1};if(!mv.length)return{names:[],done:0};
- const ds=[...new Set(ok.map(x=>x[1]))],m=mv[0];return{names:G(lines.map(l=>ds.map(d=>CMB[l][m][d]).join(' or '))),done:1}}
+ const ds=[...new Set(ok.map(x=>x[1]))],m=mv[0];return{names:G(lines.map(l=>ds.map(d=>CMB[l][m][d]).join(' or '))),done:1,ds,m,lines,gut}}
+// plain meaning of a finished combo
+const NOUN={floor:'the floor',ceiling:'the ceiling',vtop:'the top VWAP band',vmid:'the middle VWAP line',vbot:'the bottom VWAP band',yday:"the market's line"};
+function meaning(r,entry){if(!r||!r.done)return'';const ex=entry==='wouldout';
+ const one=d=>{let t;if(r.pb)t=d?'After a big run up, price pulls back down.':'After a big drop, price bounces back up.';
+  else{const box=w=>w?'the top of the box':'the bottom of the box',nm=l=>l==='box'?box(r.m==='bounce'?d:!d):NOUN[l],L=r.lines.map(nm),at=L[0]+(L[1]?` (same spot as ${L[1]})`:'');
+   t={bounce:[`Price drops to ${at} and bounces up.`,`Price rises to ${at} and gets pushed back down.`],thru:[`Price breaks up through ${at} and keeps going up.`,`Price breaks down through ${at} and keeps falling.`],to:[`Price is below ${at} and climbs back up to it.`,`Price is above ${at} and drops back down to it.`]}[r.m][d]}
+  return ex?t.replace(/\.$/,'')+(d?', so you\'d get out of your long.':', so you\'d get out of your short.'):t};
+ let s=r.ds?(r.ds.length>1?`Either: ${one(0)} Or: ${one(1)} Your fill decides which.`:one(r.ds[0])):'';
+ if(r.gut)s=s?s+' Plus a gut feel.':'Gut feel, no line.';return s}
 const combo=(c,side,entry)=>{const r=cst(c,side,entry);return{ok:!r.bad,names:r.names||[]}};
 const togSet=(c,v)=>c.includes(v)?c.filter(x=>x!==v):STM.some(m=>m[0]===v)?[...c.filter(x=>!STM.some(m=>m[0]===x)),v]:[...c,v];
 function cmbHTML(){const R=[];for(const [l,ln] of [...STC,['pullback','Pullback after a big move']])for(const [m,v] of Object.entries(CMB[l])){const mn=m?LN[m]:'(no move)';R.push(`<tr><td><b>${ln}</b></td><td>${mn}</td><td>${v[0]?esc(v[0]):'<span class="muted">not a combo</span>'}</td><td>${v[1]?esc(v[1]):'<span class="muted">not a combo</span>'}</td></tr>`)}
- return`<table class="stack"><thead><tr><th>Line</th><th>Move</th><th>Long (up)</th><th>Short (down)</th></tr></thead><tbody>${R.join('')}<tr><td><b>Gut</b></td><td>(alone or added)</td><td>Gut</td><td>Gut</td></tr></tbody></table><p class="note">Two lines at the same price (say Floor + VWAP bottom) with one move count as both combos. For a Phantom exit, pick the side of the trade you're in; the combo reads the other way (getting out of a long because of a Ceiling rejection fits).</p>`}
+ return`<table class="stack"><thead><tr><th>Line</th><th>Move</th><th>Long (up)</th><th>Short (down)</th></tr></thead><tbody>${R.join('')}<tr><td><b>Gut</b></td><td>(alone or added)</td><td>Gut</td><td>Gut</td></tr></tbody></table><p class="note">Two lines at the same price (say Floor + VWAP bottom) with one move count as both combos. Three or more lines can't be picked. For a Phantom exit, pick the side of the trade you're in; the combo reads the other way (getting out of a long because of a Ceiling rejection fits).</p>`}
 const ENL={about:'Entered',in:'Entered',wouldin:'Phantom entry',wouldout:'Phantom exit',skip:'Saw a setup, skipped'},MKL={confident:'Confident',impulsive:'Impulsive'};
 function nbx(){const on=!!draft.entry,ph=draft.entry==='wouldin'||draft.entry==='wouldout',bad=(c,sd,en)=>!!cst(c,sd,en).bad,
  btn=(a,v,l,c='',off=false)=>`<button type="button"${c?` class="${c}"`:''} data-${a}="${v}" aria-pressed="${draft[{ne:'entry',nm:'mark',ns:'side'}[a]]===v}"${off?' disabled':''}>${l}</button>`,
@@ -217,7 +226,7 @@ function nbx(){const on=!!draft.entry,ph=draft.entry==='wouldin'||draft.entry===
  if(!on)return E;const cs=cst(draft.setups,draft.side,draft.entry),out=draft.entry==='wouldout';
  return E+(ph?row(out?'Side<small>the trade you\'re in</small>':'Side',grp('Long or short',[['long','Long'],['short','Short']].map(([v,l])=>btn('ns',v,l,'',draft.side!==v&&bad(draft.setups,v,draft.entry))).join(''))):'')
  +row('Price',`<span class="pf">${inp('px',out?'Out at':'At','$0.00')}${out?'':inp('stop','Stop','$0.00')+inp('tgt','Target','$0.00')}</span>`)
- +row('Setup',`<div><span class="sub">Line</span>${grp('Line',STC.map(chip).join(''))}</div><div><span class="sub">Move</span>${grp('Move',STM.map(chip).join(''))}</div><div><span class="sub">Or</span>${grp('Other',STX.map(chip).join(''))}</div>${cs.done&&cs.names.length?`<div class="cmbok">${esc(cs.names.join(' + '))}</div>`:draft.setups.length&&!cs.done?`<div class="muted">${draft.setups.some(k=>STC.some(m=>m[0]===k))?'Pick a move.':'Pick a line.'}</div>`:''}`)
+ +row('Setup',`<div><span class="sub">Line</span>${grp('Line',STC.map(chip).join(''))}</div><div><span class="sub">Move</span>${grp('Move',STM.map(chip).join(''))}</div><div><span class="sub">Or</span>${grp('Other',STX.map(chip).join(''))}</div>${cs.done?`<div class="cmbok">${esc(meaning(cs,draft.entry))}</div>`:draft.setups.length&&!cs.done?`<div class="muted">${draft.setups.some(k=>STC.some(m=>m[0]===k))?'Pick a move.':'Pick a line.'}</div>`:''}`)
  +row('Mark',grp('Confident or impulsive',[['confident','Confident'],['impulsive','Impulsive'],['','Not marked']].map(([v,l])=>btn('nm',v,l,'m-'+(v||'none'))).join('')))}
 const fx=v=>v==null||v===''?'':Number(v).toFixed(2);
 const lbHTML=n=>n.entry?`<br><span class="lb">${ENL[n.entry]||esc(n.entry)}</span>${n.side?` <span class="lb">${n.side==='long'?'Long':'Short'}</span>`:''} ${n.mark?`<span class="lb ${n.mark==='confident'?'c':'i'}">${MKL[n.mark]||esc(n.mark)}</span>`:'<span class="lb">Not marked</span>'}${n.nofill==='skip'?' <span class="lb">Planned, didn\'t fill: counted as skipped</span>':n.nofill==='check'?' <span class="lb">No matching fill: tell Claude which trade</span>':''}${n.setups&&n.setups.length?(cb=>cb.ok?` <span class="lb">${esc(cb.names.join(' + '))}</span>`:` <span class="lb w">Off the combo list: ${esc(n.setups.map(c=>LN[c]||c).join(' + '))}</span>`)(combo(n.setups,n.side,n.entry||'')):''}${n.px||n.stop||n.tgt?` <span class="lb">${[n.px?'At '+fx(n.px):'',n.stop?'Stop '+fx(n.stop):'',n.tgt?'Target '+fx(n.tgt):''].filter(Boolean).join(' · ')}</span>`:''}`:'';
@@ -256,7 +265,7 @@ var renderDay;renderDay=function(){
  document.getElementById('assess').textContent=D[cur]?'Assess this day again':'Assess this day';
  dayPanels();
 }
-const grow=el=>{el.style.height='auto';el.style.height=el.scrollHeight+2+'px'};
+const grow=el=>{el.style.height='auto';if(el.scrollHeight)el.style.height=el.scrollHeight+2+'px'};
 setInterval(()=>{const nt=document.getElementById('nt');if(nt&&!draft.t)nt.innerHTML=`<b>${t12(nowT())}</b>now`;if(todayET()!==TODAY){TODAY=todayET();renderDay()}},15000);
 
 const liveDoc=k=>LIVE.find(x=>'L_'+x.id===k);
@@ -420,8 +429,8 @@ function allPanels(){const ALL=DAYS.flatMap(entries),tot=ALL.reduce((a,x)=>a+x.p
 document.addEventListener('change',e=>{const g=e.target.closest?.('select.gm');if(!g)return;gridMood=g.value;const y=scrollY,hs=[...document.querySelectorAll('.gwrap,.swrap')].map(x=>Math.max(x.offsetHeight,parseFloat(x.style.minHeight)||0));allPanels();dayPanels();document.querySelectorAll('.gwrap,.swrap').forEach((x,i)=>{if(hs[i])x.style.minHeight=hs[i]+'px'});scrollTo(0,y)});
 const fb=()=>document.querySelectorAll('#flt button').forEach(b=>{b.setAttribute('aria-pressed',String((b.dataset.f==='ent')===only));b.onclick=()=>{only=b.dataset.f==='ent';fb();renderDay()}});fb();
 function refreshNav(){const vis=['vday','vpay','vhab'].map(id=>document.getElementById(id)).find(x=>!x.hidden);const items=[];
- if(vis.id==='vday'&&cur===TODAY&&!VIEWONLY)items.push(['newbar','New note',0]);
- vis.querySelectorAll('h2,h3').forEach((h,i)=>{if(!h.offsetParent&&h.closest('[hidden]'))return;if(!h.id)h.id='s_'+vis.id+'_'+i+'_'+h.textContent.replace(/\W+/g,'').slice(0,20);items.push([h.id,h.textContent,h.tagName==='H3'?1:0])});
+ const dv=vis.id==='vday';if(dv&&document.getElementById('figs')?.offsetParent)items.push(['figs','Metrics',0]);if(dv&&cur===TODAY&&!VIEWONLY)items.push(['newbar','New note',0]);
+ vis.querySelectorAll('h2,h3').forEach((h,i)=>{if(!h.offsetParent&&h.closest('[hidden]'))return;if(dv&&(h.tagName==='H3'||h.textContent==='Day log'&&cur===TODAY&&!VIEWONLY))return;if(!h.id)h.id='s_'+vis.id+'_'+i+'_'+h.textContent.replace(/\W+/g,'').slice(0,20);items.push([h.id,h.textContent,h.tagName==='H3'?1:0])});
  document.getElementById('qlist').innerHTML=items.map(([id,t,l])=>`<a href="#${id}" class="${l?'sub':''}">${esc(t)}</a>`).join('')+'<a href="#top" class="topl">Back to top</a>'}
 document.getElementById('qlist').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const id=a.getAttribute('href').slice(1);
  if(id==='top')scrollTo({top:0,behavior:'smooth'});else document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});
