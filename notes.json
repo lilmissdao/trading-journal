@@ -360,8 +360,10 @@
    "px": null,
    "stop": null,
    "tgt": null,
-   "setups": [],
-   "at": "2026-12-17T15:16:49.038Z"
+   "setups": [
+    "gut"
+   ],
+   "at": "2026-12-17T20:45:24.389Z"
   },
   "vmxrpgb0z1tzg": {
    "day": "2026-12-17",
