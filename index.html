@@ -34,7 +34,7 @@ tr.ent td{background:var(--card)}tr.ent td:first-child{box-shadow:inset 4px 0 va
 .ted,.newtx{width:100%;font:16px/1.45 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;resize:vertical}
 .newtx{border-style:dashed;resize:none;overflow:hidden;min-height:38px}.newtx:focus{border-style:solid;border-color:var(--acc);outline:none}
 tr.newrow td{background:transparent}.now{color:var(--mute)}.now b{display:block;font-weight:600;color:var(--ink)}
-.del{font:13px Inter,sans-serif;background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;padding:4px 0;min-height:32px}tr.live td{background:light-dark(#fff8f0,#1a2230)}.muted{color:var(--mute)}
+.tgs{cursor:pointer;border-radius:8px;display:inline-block}.tgs:hover .lb,.tgs.on .lb{outline:1px solid var(--acc)}.tg0{display:inline-block;margin-top:4px;font:700 13px Inter,sans-serif;color:var(--mute);border:1px dashed var(--line);border-radius:10px;padding:0 8px}.tgs:hover .tg0{color:var(--ink);border-color:var(--acc)}.del{font:18px Inter,sans-serif;background:none;border:0;color:var(--mute);cursor:pointer;padding:4px 0;min-height:32px}tr.live td{background:light-dark(#fff8f0,#1a2230)}.muted{color:var(--mute)}
 button.chip{font-family:inherit;color:var(--ink);cursor:pointer}button.chip.add{background:transparent;border-style:dashed;color:var(--mute)}button.chip:hover,button.chip:focus-visible{border-color:var(--acc)}
 select.md{font:14px Inter,sans-serif;height:30px;padding:2px 6px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}select.md.blank{color:var(--mute)}
 #sv{position:fixed;z-index:5;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));border:1px solid var(--line);padding:6px 10px;box-shadow:0 4px 14px #0003;font-size:13px;color:var(--mute);background:var(--bg);border-radius:8px}#sv:empty{display:none}
@@ -108,7 +108,7 @@ tr.gsub td{background:var(--card);font-weight:600;font-style:normal!important}
 <div class="days" id="flt" role="group" aria-label="Which notes"><button aria-pressed="true" data-f="all">All notes</button><button aria-pressed="false" data-f="ent">Entries only</button></div>
 <p class="note">Highlighted rows are entries. Result shows the real trade and "hand exits": where you said you would get out with no stop. Click any text or mood to change it. On today's log, the orange box at the top is for a new thought: click it and type, the time fills in by itself, Enter saves.</p>
 <div id="newbar" class="newbar" hidden></div>
-<div class="wrap"><table class="stack" id="log"><thead><tr><th id="tsorth" aria-sort="descending"><button type="button" class="srt" id="tsort">Time <small>newest first</small></button></th><th>Trade</th><th>What you said</th><th>Mood</th><th>Category</th><th class="r">Result</th></tr></thead><tbody></tbody></table></div>
+<div class="wrap"><table class="stack" id="log"><thead><tr><th id="tsorth" aria-sort="descending"><button type="button" class="srt" id="tsort" title="Flip the order">Time ↓</button></th><th>Trade</th><th>What you said</th><th>Mood</th><th>Category</th><th class="r">Result</th></tr></thead><tbody></tbody></table></div>
 </div></section>
 <section class="band" style="background:var(--card)"><div class="in">
 <h2>What paid this day</h2>
@@ -244,9 +244,9 @@ function calHTML(){const AD=allDays(),F=AD[0],O=OPEN(),L=O||TODAY,m=WK||monOf(cu
   return`<button class="cd${pl?' pl':''}${x===TODAY?' td':''}" data-d="${x}" aria-pressed="${x===cur}" aria-label="${esc(dname(x))}${x===TODAY?' (today)':''}"${on?'':' disabled'}><span class="n">${+x.slice(8)}</span>${RT.length?`<small class="${cls(tot)}">${$m(tot)}</small>`:''}</button>`};
  return`<div class="ch"><button data-wk="-7"${addD(m,-3)<F?' disabled':''}>Prev week</button><span>${mid.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</span><button data-wk="7"${addD(m,7)>L?' disabled':''}>Next week</button></div><div class="cg">${['Mon','Tue','Wed','Thu','Fri'].map(w=>`<div class="cw">${w}</div>`).join('')}${ds.map(cell).join('')}</div>`}
 let LASC=false;try{LASC=localStorage.getItem('logasc')==='1'}catch(_){}
-const tsLbl=()=>{const b=document.getElementById('tsort');if(b)b.innerHTML='Time <small>'+(LASC?'oldest':'newest')+' first</small>';document.getElementById('tsorth')?.setAttribute('aria-sort',LASC?'ascending':'descending')};
+const tsLbl=()=>{const b=document.getElementById('tsort');if(b)b.innerHTML='Time '+(LASC?'↑':'↓');document.getElementById('tsorth')?.setAttribute('aria-sort',LASC?'ascending':'descending')};
 document.addEventListener('click',e=>{if(!e.target.closest('#tsort'))return;LASC=!LASC;try{localStorage.setItem('logasc',LASC?'1':'0')}catch(_){}tsLbl();renderDay()});
-const edBtn=k=>VIEWONLY?'':`<button type="button" class="edt" data-ek="${esc(k)}">${EDK===k?'Editing…':'Edit tags'}</button>`;
+const edBtn=(k,h)=>VIEWONLY?h:`<span class="tgs${EDK===k?' on':''}" role="button" tabindex="0" data-ek="${esc(k)}" title="Edit tags">${h||'<br><span class="tg0">+</span>'}</span>`;
 const edRow=k=>EDK!==k?'':`<tr class="edrow"><td colspan="6"><div class="edbox"><div class="nbx">${nbx(EDR)}</div><div class="edb"><button type="button" class="sbm" id="edsave" data-s="${SB2.s}">${SB2.l}</button><button type="button" class="edt" id="edcancel">Cancel</button></div></div></td></tr>`;
 const SB2={s:'go',l:'Save'};
 function openEd(k){const o=EDN[k];if(!o)return;const n=o.n,tk=o.trade?cur+'_T'+o.trade:'';EDK=k;Object.assign(EDR,{entry:n.entry||(o.trade?'in':''),px:n.px?Number(n.px).toFixed(2):'',setups:[...(n.setups||[])],mark:(tk&&MK[tk]!=null?MK[tk]:'')||n.mark||(o.trade&&D[cur]&&(D[cur].marks||{})[o.trade])||'',side:(t=>t?(t.side==='Buy'?'long':'short'):'')(o.trade&&(D[cur]?.trades||[]).find(x=>x.n==o.trade))});renderDay()}
@@ -255,7 +255,7 @@ async function saveEd(){const k=EDK,o=EDN[k];if(!o||SB2.s==='wait')return;const 
  const ok=await save(async()=>{if(o.live){await db.doc('live/'+o.live).update(f);const L=LIVE.find(x=>x.id===o.live);if(L)Object.assign(L,f)}else{OVX[k]={...f,day:cur};await db.doc('moods/'+k+'_X').set({...f,day:cur})}
   if(o.trade){const tk=cur+'_T'+o.trade;MK[tk]=f.mark;await db.doc('moods/'+tk).set({mark:f.mark,day:cur,at:f.at})}});
  if(ok){SB2.s='ok';SB2.l='Successful';if(b){b.dataset.s='ok';b.textContent='Successful'}setTimeout(()=>{SB2.s='go';SB2.l='Save';EDK='';renderDay();allPanels()},900)}else{SB2.s='go';SB2.l='Save';renderDay()}}
-document.addEventListener('click',e=>{const a=e.target.closest('button.edt[data-ek]');if(a){const k=a.dataset.ek;if(EDK===k){EDK='';renderDay()}else openEd(k);return}if(e.target.closest('#edcancel')){EDK='';renderDay();return}if(e.target.closest('#edsave'))saveEd()});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ek]');if(a){const k=a.dataset.ek;if(EDK===k){EDK='';renderDay()}else openEd(k);return}if(e.target.closest('#edcancel')){EDK='';renderDay();return}if(e.target.closest('#edsave'))saveEd()});
 const trSet=(day,tn)=>{const nt=(D[day]?.notes||[]).find(x=>x.trade==tn&&x.kind==='entry'),o=nt&&OVX[key(day,nt)];return o&&'setups' in o?o.setups:(D[day].setups||{})[tn]};
 var renderDay;renderDay=function(){tsLbl();
  if(busy){pend=true;return}pend=false;
@@ -276,11 +276,11 @@ var renderDay;renderDay=function(){tsLbl();
  const focused=document.activeElement?.id==='newtx',caret=focused?document.activeElement.selectionStart:0;
  const rows=[...d.notes.map(n=>({n,live:false})),...live.map(x=>({n:x,live:true}))].sort((a,b)=>(a.n.t<b.n.t?-1:a.n.t>b.n.t?1:0)*(LASC?1:-1));
  let h=rows.map(({n,live})=>{
-  if(live){const k='L_'+n.id;EDN[k]={live:n.id,n};return`<tr class="live"><td class="r">${t12(n.t)}</td><td></td><td>${txCell(k,n.text)}${lbHTML(n)}${edBtn(k)}</td><td>${moodCell(k,n.feel||'',t12(n.t))}</td><td><span class="muted">Not assessed yet</span><br><button class="del" data-id="${esc(n.id)}">Delete</button></td><td class="r"></td></tr>${edRow(k)}`}
+  if(live){const k='L_'+n.id;EDN[k]={live:n.id,n};return`<tr class="live"><td class="r">${t12(n.t)}</td><td></td><td>${txCell(k,n.text)}${edBtn(k,lbHTML(n))}</td><td>${moodCell(k,n.feel||'',t12(n.t))}</td><td><span class="muted">–</span> <button class="del" data-id="${esc(n.id)}" aria-label="Delete note" title="Delete">×</button></td><td class="r"></td></tr>${edRow(k)}`}
   const t=tm[n.trade],en=n.kind==='entry',k=key(cur,n),n0=n;n={...n,...(OVX[k]||{})};EDN[k]={n,trade:n0.trade&&en?n0.trade:0};const txt=k in TX?TX[k]:(n.text==='No note'||n.text==='(no note for this trade)'?'':n.text);
   const res=en&&t?(t.test?'<small class="muted">Test, not counted</small><br>':t.flip?'<small class="muted">Flipped (B-book)</small><br>':'')+`<small>Real</small> <span class="${cls(t.pnl)}">${$m(t.pnl)}</span> <small>${pc(t.pct)}</small><br><small>Hand exits</small> <span class="${cls(t.ns.pnl)}">${$m(t.ns.pnl)}</span> <small>${pc(t.ns.pct)}</small>`:en&&n.trade?'<span class="muted">Still open</span>':'';
   const mv=en&&t?mk(cur,t.n):'',hdr=en&&t?`<tr class="th"><td colspan="6"><span class="thl">Trade #${t.n} · ${t.side==='Buy'?'Long':'Short'} at ${t12(t.time)}</span><span class="mk" role="group" aria-label="How you got in on trade ${t.n}">${[['confident','Confident'],['impulsive','Impulsive/not sure'],['contrarian','Contrarian']].map(([v,l])=>`<button data-mk="${t.n}" data-v="${v}" class="m-${v||'none'}" aria-pressed="${mv===v}"${VIEWONLY&&false?' disabled':''}>${l}</button>`).join('')}</span></td></tr>`:'';
-  if(only&&!en)return'';return hdr+`<tr class="${en?'ent':''}"><td class="r">${t12(n.t)}</td><td>${n.trade?'#'+n.trade+(en&&t?' '+t.side.toLowerCase():''):''}</td><td>${txCell(k,txt)}${lbHTML(n)}${edBtn(k)}</td><td>${moodCell(k,feel(cur,n),t12(n.t))}</td><td><span class="${en?'cat':''}">${esc(n.cat)}</span>${n.tag?`<span class="tag">${esc(n.tag)}</span>`:''}</td><td class="r">${res}</td></tr>${edRow(k)}`}).join('');
+  if(only&&!en)return'';return hdr+`<tr class="${en?'ent':''}"><td class="r">${t12(n.t)}</td><td>${n.trade?'#'+n.trade+(en&&t?' '+t.side.toLowerCase():''):''}</td><td>${txCell(k,txt)}${edBtn(k,lbHTML(n))}</td><td>${moodCell(k,feel(cur,n),t12(n.t))}</td><td><span class="${en?'cat':''}">${esc(n.cat)}</span>${n.tag?`<span class="tag">${esc(n.tag)}</span>`:''}</td><td class="r">${res}</td></tr>${edRow(k)}`}).join('');
  document.querySelector('#log tbody').innerHTML=h||`<tr><td colspan="6" class="muted">No notes for this day.</td></tr>`;
  const nt=document.getElementById('newtx');if(nt){grow(nt);if(focused){nt.focus();nt.setSelectionRange(caret,caret)}}
  const nb=document.getElementById('newbar');nb.hidden=VIEWONLY||!writable(cur);if(!VIEWONLY&&writable(cur)&&!nb.firstChild)nb.innerHTML=newBar();
@@ -299,7 +299,7 @@ logSec.addEventListener('click',e=>{
  const nb=e.target.closest('.nbk button');if(nb){const bx=nb.closest('.nbx'),DR=bx.id==='nbx'?draft:EDR;if(nb.disabled)return;if('ne' in nb.dataset){DR.entry=DR.entry===nb.dataset.ne?'':nb.dataset.ne;if(!DR.entry){DR.mark='';DR.side='';DR.setups=[]}else{DR.side='';if(cst(DR.setups,DR.side,DR.entry).bad)DR.setups=[]}}else if('ns' in nb.dataset)DR.side=DR.side===nb.dataset.ns?'':nb.dataset.ns;else if('nt' in nb.dataset)DR.setups=togSet(DR.setups,nb.dataset.nt);else DR.mark=DR.mark===nb.dataset.nm?'':nb.dataset.nm;bx.innerHTML=nbx(DR);return}
  if(VIEWONLY&&e.target.closest('button.chip,.tx,button.del')){flash('View-only copy. Edit in the Claude app.');return}
  const b=e.target.closest('button.chip');if(b){const sel=b.nextElementSibling;b.hidden=true;sel.hidden=false;busy=true;sel.focus();try{sel.showPicker?.()}catch(_){}return}
- const del=e.target.closest('button.del');if(del){if(del.dataset.sure){const id=del.dataset.id;LIVE=LIVE.filter(x=>x.id!==id);renderDay();save(()=>db.doc('live/'+id).delete())}else{del.dataset.sure='1';del.textContent='Click again to delete'}return}
+ const del=e.target.closest('button.del');if(del){if(del.dataset.sure){const id=del.dataset.id;LIVE=LIVE.filter(x=>x.id!==id);renderDay();save(()=>db.doc('live/'+id).delete())}else{del.dataset.sure='1';del.textContent='Delete?'}return}
  const tx=e.target.closest('.tx');if(tx)openTx(tx);
 });
 logSec.addEventListener('keydown',e=>{if(VIEWONLY)return;
