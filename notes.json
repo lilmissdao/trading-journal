@@ -683,8 +683,11 @@
    "px": 51.3,
    "stop": null,
    "tgt": null,
-   "setups": [],
-   "at": "2026-12-17T20:11:57.105Z"
+   "setups": [
+    "ceiling",
+    "bounce"
+   ],
+   "at": "2026-12-17T20:43:20.685Z"
   },
   "vmxs07bhpayfa": {
    "day": "2026-12-17",
