@@ -581,9 +581,11 @@
    "stop": null,
    "tgt": null,
    "setups": [
-    "gut"
+    "gut",
+    "ceiling",
+    "bounce"
    ],
-   "at": "2026-12-17T19:37:37.704Z"
+   "at": "2026-12-17T20:43:33.839Z"
   },
   "vmxryovy95txk": {
    "day": "2026-12-17",
