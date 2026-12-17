@@ -423,6 +423,23 @@
    "tgt": null,
    "setups": [],
    "at": "2026-12-17T15:38:38.081Z"
+  },
+  "vmxrqkx5dz4c1": {
+   "day": "2026-12-17",
+   "t": "10:50",
+   "text": "shorting again cuz i think its going to hit where it was peaked then turn around",
+   "feel": "",
+   "entry": "in",
+   "mark": "contrarian",
+   "side": "",
+   "px": null,
+   "stop": null,
+   "tgt": null,
+   "setups": [
+    "bounce",
+    "ceiling"
+   ],
+   "at": "2026-12-17T15:51:00.049Z"
   }
  },
  "moods": {
