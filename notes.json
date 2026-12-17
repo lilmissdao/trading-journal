@@ -389,9 +389,10 @@
    "stop": null,
    "tgt": null,
    "setups": [
-    "pullback"
+    "box",
+    "thru"
    ],
-   "at": "2026-12-17T15:29:28.881Z"
+   "at": "2026-12-17T20:45:08.403Z"
   },
   "vmxrq4jeov2uy": {
    "day": "2026-12-17",
