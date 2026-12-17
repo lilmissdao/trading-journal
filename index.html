@@ -214,8 +214,8 @@ function cst(c,side,entry){c=c||[];const lines=c.filter(k=>STC.some(m=>m[0]===k)
 const NOUN={floor:'the floor',ceiling:'the ceiling',vtop:'the top VWAP band',vmid:'the middle VWAP line',vbot:'the bottom VWAP band',yday:"the market's line"};
 function meaning(r,entry){if(!r||!r.done)return'';if(r.boxform)return'Early read: a box looks like it\'s forming. Gut feel.';const ex=entry==='wouldout';
  const one=d=>{let t;if(r.pb)t=d?'After a big run up, price pulls back down.':'After a big drop, price bounces back up.';
-  else{const box=w=>w?'the top of the box':'the bottom of the box',nm=l=>l==='box'?box(r.m==='bounce'?d:!d):l==='trend'?(r.m==='to'?'the trend line':(r.m==='bounce'?d:!d)?'the falling trend line (stairs down)':'the rising trend line (stairs up)'):NOUN[l],L=r.lines.map(nm),at=L[0]+(L[1]?` (same spot as ${L[1]})`:'');
-   t={bounce:[`Price drops to ${at} and bounces up.`,`Price rises to ${at} and gets pushed back down.`],thru:[`Price breaks up through ${at} and keeps going up.`,`Price breaks down through ${at} and keeps falling.`],to:[`Price is below ${at} and climbs back up to it.`,`Price is above ${at} and drops back down to it.`]}[r.m][d]}
+  else{const box=w=>w?'the top of the box':'the bottom of the box',nm=l=>l==='box'?box(r.m==='bounce'?d:!d):l==='trend'?(r.m==='to'?'the trend line':(r.m==='bounce'?d:!d)?'the falling trend line':'the rising trend line'):NOUN[l],L=r.lines.map(nm),at=L[1]?`${L[0]} and ${L[1]} (both at the same price)`:L[0],it=L[1]?'them':'it';
+   t={bounce:[`Price drops to ${at} and bounces up.`,`Price rises to ${at} and gets pushed back down.`],thru:[`Price breaks up through ${at} and keeps going up.`,`Price breaks down through ${at} and keeps falling.`],to:[`Price is below ${at} and climbs back up to ${it}.`,`Price is above ${at} and drops back down to ${it}.`]}[r.m][d]}
   return ex?t.replace(/\.$/,'')+(d?', so you\'d get out of your long.':', so you\'d get out of your short.'):t};
  let s=r.ds?(r.ds.length>1?`Either: ${one(0)} Or: ${one(1)} Your fill decides which.`:one(r.ds[0])):'';
  if(r.gut)s=s?s+' Plus a gut feel.':'Gut feel, no line.';return s}
@@ -230,7 +230,7 @@ function nbx(){const on=!!draft.entry,ph=draft.entry==='wouldin'||draft.entry===
  inp=(k,l,ph)=>`<label class="pf">${l}<input type="text" inputmode="numeric" autocomplete="off" data-nf="${k}" value="${draft[k]?'$'+esc(draft[k]):''}" placeholder="${ph}"></label>`,row=(l,c)=>`<div class="row"><div class="lbl">${l}</div><div class="ctl">${c}</div></div>`,grp=(lab,x)=>`<span class="mk nbk" role="group" aria-label="${lab}">${x}</span>`;
  const E=row('Trade entry',grp('Is this note about an entry',[['in','Entered'],['wouldin','Phantom entry'],['wouldout','Phantom exit']].map(([v,l])=>btn('ne',v,l)).join('')));
  if(!on)return E;const cs=cst(draft.setups,draft.side,draft.entry),out=draft.entry==='wouldout';
- return E+(ph?row(out?'Side<small>the trade you\'re in</small>':'Side',grp('Long or short',[['long','Long'],['short','Short']].map(([v,l])=>btn('ns',v,l,'',draft.side!==v&&bad(draft.setups,v,draft.entry))).join(''))):'')
+ return E
  +row('Price',`<span class="pf">${inp('px',out?'Out at':'At','$0.00')}</span>`)
  +row('Setup',`<div><span class="sub">Line</span>${grp('Line',STC.map(chip).join(''))}</div><div><span class="sub">Move</span>${grp('Move',STM.map(chip).join(''))}</div><div><span class="sub">Or</span>${grp('Other',STX.map(chip).join(''))}</div>${cs.done?`<div class="cmbok">${esc(meaning(cs,draft.entry))}</div>`:draft.setups.length&&!cs.done?`<div class="muted">${draft.setups.some(k=>STC.some(m=>m[0]===k))?'Pick a move.':'Pick a line.'}</div>`:''}`)
  +row('Mark',grp('Confident or impulsive',[['confident','Confident'],['impulsive','Impulsive'],['contrarian','Contrarian']].map(([v,l])=>btn('nm',v,l,'m-'+v)).join('')))}
@@ -281,7 +281,7 @@ setInterval(()=>{const nt=document.getElementById('nt');if(nt&&!draft.t)nt.inner
 const liveDoc=k=>LIVE.find(x=>'L_'+x.id===k);
 const tbody=document.querySelector('#log tbody'),logSec=tbody.closest('.in');
 logSec.addEventListener('click',e=>{
- const nb=e.target.closest('.nbk button');if(nb){if(nb.disabled)return;if('ne' in nb.dataset){draft.entry=draft.entry===nb.dataset.ne?'':nb.dataset.ne;if(!draft.entry){draft.mark='';draft.side='';draft.setups=[]}else{if(draft.entry==='in')draft.side='';if(cst(draft.setups,draft.side,draft.entry).bad)draft.setups=[]}}else if('ns' in nb.dataset)draft.side=draft.side===nb.dataset.ns?'':nb.dataset.ns;else if('nt' in nb.dataset)draft.setups=togSet(draft.setups,nb.dataset.nt);else draft.mark=draft.mark===nb.dataset.nm?'':nb.dataset.nm;document.getElementById('nbx').innerHTML=nbx();return}
+ const nb=e.target.closest('.nbk button');if(nb){if(nb.disabled)return;if('ne' in nb.dataset){draft.entry=draft.entry===nb.dataset.ne?'':nb.dataset.ne;if(!draft.entry){draft.mark='';draft.side='';draft.setups=[]}else{draft.side='';if(cst(draft.setups,draft.side,draft.entry).bad)draft.setups=[]}}else if('ns' in nb.dataset)draft.side=draft.side===nb.dataset.ns?'':nb.dataset.ns;else if('nt' in nb.dataset)draft.setups=togSet(draft.setups,nb.dataset.nt);else draft.mark=draft.mark===nb.dataset.nm?'':nb.dataset.nm;document.getElementById('nbx').innerHTML=nbx();return}
  if(VIEWONLY&&e.target.closest('button.chip,.tx,button.del')){flash('View-only copy. Edit in the Claude app.');return}
  const b=e.target.closest('button.chip');if(b){const sel=b.nextElementSibling;b.hidden=true;sel.hidden=false;busy=true;sel.focus();try{sel.showPicker?.()}catch(_){}return}
  const del=e.target.closest('button.del');if(del){if(del.dataset.sure){const id=del.dataset.id;LIVE=LIVE.filter(x=>x.id!==id);renderDay();save(()=>db.doc('live/'+id).delete())}else{del.dataset.sure='1';del.textContent='Click again to delete'}return}
