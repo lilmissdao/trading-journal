@@ -1114,6 +1114,20 @@
    "tgt": null,
    "setups": [],
    "at": "2026-12-18T15:26:03.726Z"
+  },
+  "vmxt5ceqnxsb2": {
+   "day": "2026-12-18",
+   "t": "10:31",
+   "text": "latest order didnt get filled until 7 minutes later bc it was a limit order",
+   "feel": "frustrated",
+   "entry": "",
+   "mark": "",
+   "side": "",
+   "px": null,
+   "stop": null,
+   "tgt": null,
+   "setups": [],
+   "at": "2026-12-18T15:32:03.359Z"
   }
  },
  "moods": {
