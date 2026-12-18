@@ -1651,7 +1651,11 @@
    "rating": "Easy",
    "at": "2026-12-18T22:49:11.818Z",
    "guess": "Medium",
-   "guess_at": "2026-12-18T14:43:10.737Z"
+   "guess_at": "2026-12-18T14:43:10.737Z",
+   "day_call": "Trend up",
+   "day_call_at": "2026-12-18T23:09:19.155Z",
+   "mode": "With the flow",
+   "mode_at": ""
   }
  }
 }
