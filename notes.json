@@ -1142,6 +1142,20 @@
    "tgt": null,
    "setups": [],
    "at": "2026-12-18T15:48:26.408Z"
+  },
+  "vmxt5ybo342o4": {
+   "day": "2026-12-18",
+   "t": "10:48",
+   "text": "market order's bracket seems to work now. it wasn't like that this morning.",
+   "feel": "",
+   "entry": "",
+   "mark": "",
+   "side": "",
+   "px": null,
+   "stop": null,
+   "tgt": null,
+   "setups": [],
+   "at": "2026-12-18T15:49:05.811Z"
   }
  },
  "moods": {
