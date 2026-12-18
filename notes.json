@@ -1633,7 +1633,13 @@
   },
   "2026-12-15": {
    "rating": "Fairly easy",
-   "at": "2026-12-16T20:06:34.407Z"
+   "at": "2026-12-16T20:06:34.407Z",
+   "guess": "Fairly easy",
+   "guess_at": "",
+   "day_call": "Trend down",
+   "day_call_at": "2026-12-18T23:10:16.683Z",
+   "mode": "With the flow",
+   "mode_at": ""
   },
   "2026-12-16": {
    "rating": "Hard",
