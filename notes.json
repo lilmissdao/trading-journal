@@ -1638,8 +1638,12 @@
   "2026-12-16": {
    "rating": "Hard",
    "at": "2026-12-17T02:56:58.477Z",
-   "guess": "",
-   "guess_at": ""
+   "guess": "Hard",
+   "guess_at": "",
+   "day_call": "Chop",
+   "day_call_at": "2026-12-18T23:09:37.892Z",
+   "mode": "Contrarian",
+   "mode_at": ""
   },
   "2026-12-17": {
    "rating": "Hard",
