@@ -1066,6 +1066,23 @@
    "tgt": null,
    "setups": [],
    "at": "2026-12-18T15:13:44.345Z"
+  },
+  "vmxt4qdtlfnjl": {
+   "day": "2026-12-18",
+   "t": "10:14",
+   "text": "Longed.  Looks like it bounced off the pullback do like a floor",
+   "feel": "",
+   "entry": "in",
+   "mark": "",
+   "side": "",
+   "px": null,
+   "stop": null,
+   "tgt": null,
+   "setups": [
+    "floor",
+    "bounce"
+   ],
+   "at": "2026-12-18T15:14:55.737Z"
   }
  },
  "moods": {
