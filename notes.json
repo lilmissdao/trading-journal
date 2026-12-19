@@ -1359,6 +1359,15 @@
    "research_event": "backfill_review",
    "research_key": "effort",
    "research_value": "Low"
+  },
+  "vmxv1xd78cvnu": {
+   "day": "2026-12-15",
+   "t": "18:31",
+   "at": "2026-12-19T23:31:55.028Z",
+   "text": "Retrospective correction: Mental effort = Medium",
+   "research_event": "backfill_review",
+   "research_key": "effort",
+   "research_value": "Medium"
   }
  },
  "moods": {
