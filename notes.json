@@ -1350,6 +1350,15 @@
    "research_event": "backfill_state",
    "research_key": "energy",
    "research_value": "High"
+  },
+  "vmxv1xamhwjyt": {
+   "day": "2026-12-14",
+   "t": "18:31",
+   "at": "2026-12-19T23:31:51.689Z",
+   "text": "Retrospective correction: Mental effort = Low",
+   "research_event": "backfill_review",
+   "research_key": "effort",
+   "research_value": "Low"
   }
  },
  "moods": {
