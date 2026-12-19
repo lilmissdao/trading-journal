@@ -1305,6 +1305,15 @@
    "research_event": "backfill_review",
    "research_key": "effort",
    "research_value": "Medium"
+  },
+  "vmxv1um9k5lpf": {
+   "day": "2026-12-14",
+   "t": "18:29",
+   "at": "2026-12-19T23:29:46.808Z",
+   "text": "Retrospective correction: Energy = Normal",
+   "research_event": "backfill_state",
+   "research_key": "energy",
+   "research_value": "Normal"
   }
  },
  "moods": {
