@@ -1377,6 +1377,15 @@
    "research_event": "backfill_state",
    "research_key": "attention",
    "research_value": "Active"
+  },
+  "vmxv1y2tndj6s": {
+   "day": "2026-12-15",
+   "t": "18:32",
+   "at": "2026-12-19T23:32:28.235Z",
+   "text": "Retrospective correction: Market attention = Passive",
+   "research_event": "backfill_state",
+   "research_key": "attention",
+   "research_value": "Passive"
   }
  },
  "moods": {
