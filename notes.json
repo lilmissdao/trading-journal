@@ -1314,6 +1314,15 @@
    "research_event": "backfill_state",
    "research_key": "energy",
    "research_value": "Normal"
+  },
+  "vmxv1uq76qu3u": {
+   "day": "2026-12-14",
+   "t": "18:29",
+   "at": "2026-12-19T23:29:51.906Z",
+   "text": "Retrospective correction: Market attention = Active",
+   "research_event": "backfill_state",
+   "research_key": "attention",
+   "research_value": "Active"
   }
  },
  "moods": {
