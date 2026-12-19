@@ -1332,6 +1332,15 @@
    "research_event": "backfill_state",
    "research_key": "energy",
    "research_value": "Normal"
+  },
+  "vmxv1v2xgkbza": {
+   "day": "2026-12-15",
+   "t": "18:30",
+   "at": "2026-12-19T23:30:08.404Z",
+   "text": "Retrospective correction: Energy = Low",
+   "research_event": "backfill_state",
+   "research_key": "energy",
+   "research_value": "Low"
   }
  },
  "moods": {
