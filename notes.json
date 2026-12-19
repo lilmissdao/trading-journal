@@ -1323,6 +1323,15 @@
    "research_event": "backfill_state",
    "research_key": "attention",
    "research_value": "Active"
+  },
+  "vmxv1v172uyfq": {
+   "day": "2026-12-15",
+   "t": "18:30",
+   "at": "2026-12-19T23:30:06.158Z",
+   "text": "Retrospective correction: Energy = Normal",
+   "research_event": "backfill_state",
+   "research_key": "energy",
+   "research_value": "Normal"
   }
  },
  "moods": {
