@@ -1296,6 +1296,15 @@
    "tgt": null,
    "setups": [],
    "at": "2026-12-18T21:15:06.073Z"
+  },
+  "vmxv1ub1p2q5f": {
+   "day": "2026-12-14",
+   "t": "18:29",
+   "at": "2026-12-19T23:29:32.269Z",
+   "text": "Retrospective correction: Mental effort = Medium",
+   "research_event": "backfill_review",
+   "research_key": "effort",
+   "research_value": "Medium"
   }
  },
  "moods": {
