@@ -1440,6 +1440,15 @@
    "research_event": "state",
    "research_key": "attention",
    "research_value": "Active"
+  },
+  "vmxxeaye47hq7": {
+   "day": "2026-12-21",
+   "t": "09:53",
+   "at": "2026-12-21T14:53:56.764Z",
+   "text": "State: Exit plan = Other",
+   "research_event": "state",
+   "research_key": "exit_plan",
+   "research_value": "Other"
   }
  },
  "moods": {
