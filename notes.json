@@ -1431,6 +1431,15 @@
    "research_event": "state",
    "research_key": "intention",
    "research_value": "Lose (paper test)"
+  },
+  "vmxxeaucdw6nl": {
+   "day": "2026-12-21",
+   "t": "09:53",
+   "at": "2026-12-21T14:53:51.517Z",
+   "text": "State: Market attention = Active",
+   "research_event": "state",
+   "research_key": "attention",
+   "research_value": "Active"
   }
  },
  "moods": {
