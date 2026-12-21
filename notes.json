@@ -1872,12 +1872,12 @@
   "2026-12-21": {
    "rating": "",
    "at": "",
-   "guess": "Fairly easy",
-   "guess_at": "2026-12-21T14:53:19.368Z",
-   "day_call": "Trend down",
-   "day_call_at": "2026-12-21T14:53:20.584Z",
-   "mode": "With the flow",
-   "mode_at": "2026-12-21T14:53:27.482Z"
+   "guess": "",
+   "guess_at": "",
+   "day_call": "",
+   "day_call_at": "",
+   "mode": "Fluid",
+   "mode_at": "2026-12-21T18:21:46.019Z"
   }
  }
 }
