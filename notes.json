@@ -1422,6 +1422,15 @@
    "research_event": "state",
    "research_key": "energy",
    "research_value": "Low"
+  },
+  "vmxxeaqgaqkfu": {
+   "day": "2026-12-21",
+   "t": "09:53",
+   "at": "2026-12-21T14:53:46.474Z",
+   "text": "State: Intention = Lose (paper test)",
+   "research_event": "state",
+   "research_key": "intention",
+   "research_value": "Lose (paper test)"
   }
  },
  "moods": {
