@@ -1464,6 +1464,15 @@
    "tgt": null,
    "setups": [],
    "at": "2026-12-21T14:54:36.852Z"
+  },
+  "vmxxkh5od1071": {
+   "day": "2026-12-21",
+   "t": "12:46",
+   "at": "2026-12-21T17:46:43.837Z",
+   "text": "State: Market attention = Passive",
+   "research_event": "state",
+   "research_key": "attention",
+   "research_value": "Passive"
   }
  },
  "moods": {
