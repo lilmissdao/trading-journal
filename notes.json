@@ -1592,6 +1592,15 @@
    "research_event": "state",
    "research_key": "intention",
    "research_value": "Win"
+  },
+  "vmxyt0128dr0q": {
+   "day": "2026-12-22",
+   "t": "09:33",
+   "at": "2026-12-22T14:33:07.424Z",
+   "text": "State: Exit plan = 20c stop / manual",
+   "research_event": "state",
+   "research_key": "exit_plan",
+   "research_value": "20c stop / manual"
   }
  },
  "moods": {
