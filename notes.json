@@ -1556,6 +1556,15 @@
    "research_key": "experienced_difficulty",
    "research_value": "Hard",
    "routing_eligible": false
+  },
+  "vmxyszjiqq0e5": {
+   "day": "2026-12-22",
+   "t": "09:32",
+   "at": "2026-12-22T14:32:44.690Z",
+   "text": "State: Mindset = With the flow",
+   "research_event": "state",
+   "research_key": "mindset",
+   "research_value": "With the flow"
   }
  },
  "moods": {
