@@ -1601,6 +1601,32 @@
    "research_event": "state",
    "research_key": "exit_plan",
    "research_value": "20c stop / manual"
+  },
+  "vmxyt1t4dkwby": {
+   "day": "2026-12-22",
+   "t": "09:33",
+   "text": "market gaped down so i think it's going to be a down day. today trying to win as much as possible, having a competition against vadim to see who wins more. i got in almost immediately bc beginning of day is usually the tail. if i get in at the tail it shouldn't hit the SL anytime soon.",
+   "research": {
+    "mindset": "Fluid / no fixed stance",
+    "energy": "Low",
+    "intention": "Win",
+    "exit_plan": "20c stop / manual",
+    "conviction": "Not confident",
+    "trend_alignment": "With trend",
+    "entry_reason": "Gut",
+    "impulsive": "Yes",
+    "recorded_at": "2026-12-22T14:34:30.445Z",
+    "timing": "note submission; verify against broker fill"
+   },
+   "feel": "",
+   "entry": "in",
+   "mark": "",
+   "side": "",
+   "px": null,
+   "stop": null,
+   "tgt": null,
+   "setups": [],
+   "at": "2026-12-22T14:34:30.445Z"
   }
  },
  "moods": {
