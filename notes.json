@@ -1574,6 +1574,15 @@
    "research_event": "state",
    "research_key": "mindset",
    "research_value": "Fluid / no fixed stance"
+  },
+  "vmxyszubu01ss": {
+   "day": "2026-12-22",
+   "t": "09:32",
+   "at": "2026-12-22T14:32:58.698Z",
+   "text": "State: Energy = Low",
+   "research_event": "state",
+   "research_key": "energy",
+   "research_value": "Low"
   }
  },
  "moods": {
