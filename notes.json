@@ -1864,6 +1864,32 @@
    "research_event": "state",
    "research_key": "exit_plan",
    "research_value": "20c stop / manual"
+  },
+  "vmy08pwe7ckfc": {
+   "day": "2026-12-23",
+   "t": "09:40",
+   "text": "latest entry at 9:40, got in long bc im going agaisnt myself. have had 2 losing positions already.",
+   "research": {
+    "mindset": "Fluid / no fixed stance",
+    "clarity": "Unclear",
+    "energy": "Low",
+    "intention": "Win",
+    "exit_plan": "20c stop / manual",
+    "impulsive": "No",
+    "entry_reason": "Gut",
+    "trend_alignment": "With trend",
+    "recorded_at": "2026-12-23T14:40:54.847Z",
+    "timing": "note submission; verify against broker fill"
+   },
+   "feel": "",
+   "entry": "in",
+   "mark": "",
+   "side": "",
+   "px": 51.74,
+   "stop": null,
+   "tgt": null,
+   "setups": [],
+   "at": "2026-12-23T14:40:54.847Z"
   }
  },
  "moods": {
